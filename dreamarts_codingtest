@@ -1,0 +1,53 @@
+import sys
+from collections import defaultdict
+
+# テストデータ（標準入力想定）
+data = """1, 2, 2.0
+2, 3, 1.2
+3, 4, 1.0
+4, 5, 0.8
+5, 6, 3.0
+1, 7, 1.5
+7, 8, 1.0
+8, 10, 0.7
+1, 10, 0.5
+8, 9, 2.5
+9, 6, 2.0
+10, 11, 4.0
+7, 11, 3.5""".strip().split("\n")
+
+# グラフ構築
+g = defaultdict(list)
+nodes = set()
+for line in data:
+    parts = line.strip().split(",")
+    u, v = parts[0].strip(), parts[1].strip()
+    w = float(parts[2].strip())
+    nodes.add(u)
+    nodes.add(v)
+    g[u].append((v, w))
+    g[v].append((u, w))
+
+best_distance = -1.0
+best_path = []
+
+def dfs(node, visited, cur_dist, path):
+    global best_distance, best_path
+    if cur_dist > best_distance:
+        best_distance = cur_dist
+        best_path = path.copy()
+    for (nei, w) in g.get(node, []):
+        if nei in visited:
+            continue
+        visited.add(nei)
+        path.append(nei)
+        dfs(nei, visited, cur_dist + w, path)
+        path.pop()
+        visited.remove(nei)
+
+for s in nodes:
+    visited = set([s])
+    dfs(s, visited, 0.0, [s])
+
+# 出力
+print("\n".join(best_path))
